@@ -1,0 +1,51 @@
+
+
+services:
+  webapp:
+    build: ./apps
+    container_name: demo-webapp
+    ports:
+      - "8080:8080"
+    networks:
+      - monitor-net
+    environment:
+      - REDIS_HOST=demo-redis
+    depends_on:
+      - redis
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+
+  redis:
+    image: redis:alpine
+    container_name: demo-redis
+    networks:
+      - monitor-net
+    command: redis-server --appendonly yes
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  monitor:
+    build: ./monitor
+    container_name: traffic-monitor
+    ports:
+      - "5000:5000"
+    networks:
+      - monitor-net
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    privileged: true
+    depends_on:
+      - webapp
+      - redis
+    restart: unless-stopped
+    environment:
+      - REDIS_HOST=demo-redis
+
+networks:
+  monitor-net:
+    driver: bridge

@@ -1,0 +1,51 @@
+name: CI Pipeline
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+    
+    - name: Install Python dependencies
+      run: |
+        cd monitor
+        pip install -r requirements.txt
+        pip install pytest coverage
+    
+    - name: Set up Docker
+      run: |
+        docker --version
+        docker-compose --version
+    
+    - name: Build containers
+      run: docker-compose build
+    
+    - name: Run unit tests with coverage
+      run: |
+        cd monitor
+        python -m coverage run -m pytest test_dashboard.py -v
+        python -m coverage report -m
+        python -m coverage xml
+    
+    - name: Run integration test
+      run: |
+        docker-compose up -d
+        sleep 45  # Wait for containers to be ready
+        curl -f http://localhost:5000 || exit 1
+        curl -f http://localhost:8080 || exit 1
+        docker-compose down
+    
+    - name: Upload coverage report
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./monitor/coverage.xml
+        fail_ci_if_error: false
+      

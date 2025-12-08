@@ -1,0 +1,32 @@
+{
+  "system_metrics": {
+    "timestamp": "2025-12-01T12:00:00Z",
+    "containers_monitored": 3,
+    "total_alerts": 48,
+    "false_positives": 2,
+    "detection_rate": "96%",
+    "system_uptime": "100%",
+    "avg_response_time_ms": 150,
+    "security_status": "healthy"
+  },
+  "container_metrics": [
+    {
+      "name": "demo-webapp",
+      "status": "running",
+      "cpu_percent": 2.1,
+      "memory_mb": 85
+    },
+    {
+      "name": "demo-redis",
+      "status": "running",
+      "cpu_percent": 1.5,
+      "memory_mb": 45
+    },
+    {
+      "name": "traffic-monitor",
+      "status": "running",
+      "cpu_percent": 3.2,
+      "memory_mb": 120
+    }
+  ]
+}
